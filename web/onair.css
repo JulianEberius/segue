@@ -1,0 +1,129 @@
+/* New on air (web/onair.js): the dialog borrows the schema's frame (dialog.schema) and adds a list of
+   the station's shows on the left and, on the right, one added show drawn in three parts. Green is
+   what came with the show, hollow grey what was in the graph, violet what joins the two. */
+dialog.air { width: min(1260px, calc(100vw - 32px)); height: min(860px, calc(100vh - 32px)); }
+dialog.air .air-list { flex: none; width: 292px; min-height: 0; overflow-y: auto; padding: 10px 10px 12px 12px; border-right: 1px solid var(--hair); }
+dialog.air .air-pane { flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: 12px 16px 16px; }
+dialog.air p { margin: 0; }
+dialog.air code { font: 10.5px/1.4 ui-monospace, "SF Mono", Menlo, monospace; overflow-wrap: anywhere; }
+
+/* the station's list */
+dialog.air .air-asked { color: var(--muted); font-size: 11.5px; }
+dialog.air .air-main { display: block; width: 100%; margin-top: 9px; padding: 7px 10px; border: 0; border-radius: 9px; background: var(--graph);
+                       color: var(--paper); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+dialog.air .air-main span { display: block; font-weight: 400; font-size: 11.5px; opacity: .85; }
+dialog.air .air-main:disabled { background: var(--field); color: var(--muted); cursor: default; }
+dialog.air .air-out { display: block; width: 100%; margin-top: 6px; padding: 5px 10px; border: 1px solid var(--graph-line); border-radius: 9px;
+                      background: none; color: var(--graph); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+dialog.air .air-out:hover:not(:disabled) { background: var(--graph-soft); }
+dialog.air .air-out:disabled { opacity: .5; cursor: default; }
+dialog.air .air-trouble { margin-top: 8px; padding: 6px 9px; border-radius: 8px; background: var(--field); color: var(--ink); font-size: 12px; }
+dialog.air .air-rows h4 { margin: 13px 0 3px; padding: 0 4px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+dialog.air .air-row { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 4px; border: 0; border-radius: 7px; background: none;
+                      color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+dialog.air .air-row:disabled { cursor: default; color: var(--muted); }
+dialog.air .air-row:hover:not(:disabled), dialog.air .air-row[aria-pressed="true"] { background: var(--sel); }
+dialog.air .air-row:focus-visible, dialog.air .air-main:focus-visible, dialog.air .air-out:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+dialog.air .air-time { flex: none; width: 34px; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+dialog.air .air-what { flex: 1; min-width: 0; }
+dialog.air .air-what b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+dialog.air .air-what span { display: block; color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+dialog.air .air-chip { flex: none; align-self: center; padding: 0 7px; border-radius: 20px; background: var(--field); color: var(--muted);
+                       font-style: normal; font-size: 10.5px; line-height: 17px; white-space: nowrap; }
+dialog.air .air-chip.air-add { background: none; border: 1px solid var(--graph-line); color: var(--graph); line-height: 15px; }
+dialog.air .air-row:hover:not(:disabled) .air-add { background: var(--graph); border-color: var(--graph); color: var(--paper); }
+dialog.air .air-chip.air-in { background: var(--graph); color: var(--paper); }
+dialog.air .air-chip.air-busy { background: var(--graph-soft); color: var(--graph); }
+
+/* before a show is chosen, and after the added ones were taken out */
+dialog.air .air-intro { max-width: 58ch; margin: 28px auto 0; }
+dialog.air .air-intro p { margin-bottom: 10px; font-size: 14px; line-height: 1.5; }
+dialog.air .air-intro p:first-child { font-size: 17px; font-weight: 600; }
+dialog.air .air-intro .air-quiet { color: var(--muted); font-size: 12.5px; }
+
+/* one show: what is said about it */
+dialog.air .air-head h3 { margin: 0; padding: 0; font-size: 16px; font-weight: 650; }
+dialog.air .air-sub { margin-top: 2px; color: var(--muted); font-size: 12px; }
+dialog.air .air-sub b { color: var(--ink); font-weight: 600; }
+dialog.air .air-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+dialog.air .air-chips span { padding: 1px 9px; border-radius: 20px; background: var(--field); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+dialog.air .air-chips .air-k-new { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+dialog.air .air-chips .air-k-join { background: var(--graph-soft); color: var(--graph); }
+dialog.air .air-reach { margin-top: 8px; color: var(--muted); font-size: 12px; }
+dialog.air .air-reach button { margin: 0 4px 4px 0; padding: 1px 9px; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 20px;
+                               background: none; color: var(--accent); font: inherit; font-size: 11.5px; cursor: pointer; }
+dialog.air .air-reach button:hover { background: var(--accent); color: var(--paper); }
+
+/* the drawing */
+dialog.air .air-sheet { margin-top: 12px; overflow-x: auto; }
+dialog.air .air-diagram { display: block; overflow: visible; user-select: none; -webkit-user-select: none; }
+dialog.air .air-text { fill: var(--ink); font-size: 11.5px; }
+dialog.air .air-cap { fill: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .05em; }
+dialog.air .air-cap.air-k-new { fill: var(--accent); }
+dialog.air .air-kind { fill: var(--muted); font-size: 10px; }
+dialog.air .air-type { fill: var(--faint); font: 500 9px ui-monospace, "SF Mono", Menlo, monospace; }
+dialog.air .air-num { fill: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+dialog.air .air-strong { font-weight: 600; }
+dialog.air .air-end { text-anchor: end; }
+dialog.air .air-dropped { fill: var(--faint); text-decoration: line-through; }
+dialog.air .air-why { fill: var(--faint); font-size: 10.5px; font-style: italic; text-anchor: end; }
+dialog.air .air-text.air-k-new { fill: var(--accent); font-weight: 600; }
+dialog.air .air-text.air-k-join { fill: var(--graph); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+dialog.air .air-go[role="button"] { cursor: pointer; outline: 0; }
+dialog.air .air-go[role="button"]:hover, dialog.air .air-go[role="button"]:focus-visible { text-decoration: underline; }
+dialog.air .air-shows { fill: var(--muted); font-size: 10.5px; }
+dialog.air .air-divide { fill: none; stroke: var(--hair); stroke-width: 1; stroke-dasharray: 3 4; }
+
+dialog.air .air-node.air-new { fill: var(--accent); stroke: var(--accent); stroke-width: 1.5; }
+dialog.air .air-node.air-old { fill: var(--card); stroke: var(--faint); stroke-width: 1.5; }
+dialog.air .air-edge { fill: none; stroke-width: 1.3; }
+dialog.air .air-edge.air-new { stroke: var(--accent); }
+dialog.air .air-edge.air-next { stroke-width: 2; opacity: .55; }
+dialog.air .air-edge.air-old { stroke: var(--faint); stroke-dasharray: 2 3; }
+dialog.air .air-edge.air-join { stroke: var(--graph); stroke-width: 1.8; }
+dialog.air .air-edge.air-shared { stroke: var(--graph); stroke-width: 1.8; stroke-dasharray: 4 3; }
+
+dialog.air .air-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 10px; color: var(--muted); font-size: 11.5px; }
+dialog.air .air-legend span { display: flex; align-items: center; gap: 6px; }
+dialog.air .air-legend span::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; }
+dialog.air .air-legend .air-k-new::before { background: var(--accent); }
+dialog.air .air-legend .air-k-old::before { border: 1.5px solid var(--faint); }
+dialog.air .air-legend .air-k-join::before { width: 18px; height: 0; border-radius: 0; border-top: 2px solid var(--graph); }
+dialog.air .air-legend .air-k-was::before { width: 18px; height: 0; border-radius: 0; border-top: 2px dotted var(--faint); }
+dialog.air .air-legend .air-k-shared::before { width: 18px; height: 0; border-radius: 0; border-top: 2px dashed var(--graph); }
+/* the shapes, in no colour: a play is the small dot on the show's line, a track a square, an artist a circle */
+dialog.air .air-legend .air-k-play::before { width: 7px; height: 7px; background: var(--muted); }
+dialog.air .air-legend .air-k-track::before { width: 9px; height: 9px; border-radius: 2px; background: var(--muted); }
+dialog.air .air-legend .air-k-artist::before { width: 11px; height: 11px; background: var(--muted); }
+dialog.air .air-legend + .air-legend { margin-top: 4px; }
+dialog.air .air-note { max-width: 96ch; margin-top: 6px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+
+/* the statements of the transaction */
+dialog.air .air-steps { margin-top: 12px; border: 1px solid var(--graph-line); border-radius: 10px; background: var(--graph-soft); }
+dialog.air .air-steps summary { padding: 6px 10px; color: var(--graph); font-size: 12px; font-weight: 500; cursor: pointer; }
+dialog.air .air-steps > div { padding: 6px 10px 8px; border-top: 1px solid var(--graph-line); }
+dialog.air .air-steps p { color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+dialog.air .air-steps b { color: var(--ink); font-weight: 600; }
+dialog.air .air-steps pre { margin: 4px 0 0; font: 10.5px/1.45 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+dialog.air .air-intro .air-steps { margin-top: 16px; }
+dialog.air .air-intro .air-steps p { margin: 0; font-size: 11.5px; }
+
+/* A show that has just been added arrives in the order it happened: the station's rows, what is
+   new, what it is joined to, the segues. */
+@keyframes air-in { from { opacity: 0; } to { opacity: 1; } }
+dialog.air .air-fresh .air-a > g, dialog.air .air-fresh .air-b > *, dialog.air .air-fresh .air-c > *, dialog.air .air-fresh .air-d > g {
+  animation: air-in .35s both; animation-delay: calc(var(--at, 0ms) + var(--k, 0) * 14ms); }
+dialog.air .air-fresh .air-b { --at: 800ms; }
+dialog.air .air-fresh .air-c { --at: 1700ms; }
+dialog.air .air-fresh .air-d { --at: 2600ms; }
+/* Nothing moves in it, so the order is kept where motion is to be reduced: each part appears at once, in its turn. */
+@media (prefers-reduced-motion: reduce) {
+  dialog.air .air-fresh .air-a > g, dialog.air .air-fresh .air-b > *, dialog.air .air-fresh .air-c > *, dialog.air .air-fresh .air-d > g {
+    animation-duration: 1ms; animation-delay: var(--at, 0ms); }
+}
+
+@media (max-width: 860px) {
+  dialog.air .schema-body { display: block; overflow-y: auto; }
+  dialog.air .air-list { width: auto; border-right: 0; border-bottom: 1px solid var(--hair); overflow: visible; }
+  dialog.air .air-pane { overflow: visible; }
+}

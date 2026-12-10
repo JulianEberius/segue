@@ -1,0 +1,98 @@
+/* The graph's schema (web/schema.js): a dialog with the diagram on the left and, on the right, what
+   the store says about the label or arrow that was chosen. The colours are the page's own. Every
+   class starts with "schema-", so that no rule of the page reaches in by a shared name. */
+dialog.schema { width: min(1180px, calc(100vw - 32px)); height: min(820px, calc(100vh - 32px)); max-width: none; max-height: none;
+                margin: auto; padding: 0; border: 1px solid var(--hair); border-radius: 12px; background: var(--card);
+                color: var(--ink); box-shadow: var(--shadow); overflow: hidden; }
+dialog.schema, dialog.schema * { box-sizing: border-box; }
+dialog.schema[open] { display: flex; }
+dialog.schema::backdrop { background: rgba(0, 0, 0, .32); }
+dialog.schema:focus-visible { outline: 0; }
+dialog.schema .schema-frame { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+dialog.schema header { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 12px 0 16px; }
+dialog.schema h2 { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; margin: 0; padding: 0; font-size: 15px; font-weight: 650; }
+dialog.schema h2 svg { flex: none; color: var(--graph); }
+dialog.schema .schema-x { flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted);
+                          font: inherit; font-size: 18px; line-height: 22px; text-align: center; cursor: pointer; }
+dialog.schema .schema-x:hover { background: var(--sel); color: var(--ink); }
+dialog.schema .schema-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+dialog.schema .schema-numbers { flex: none; margin: 1px 0 0; padding: 0 16px 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+dialog.schema .schema-numbers b { color: var(--ink); font-weight: 600; }
+
+dialog.schema .schema-body { flex: 1; min-height: 0; display: flex; border-top: 1px solid var(--hair); }
+dialog.schema .schema-said { margin: auto; padding: 24px; color: var(--muted); }
+
+/* the diagram */
+dialog.schema .schema-pane { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 6px 4px 8px 8px; }
+dialog.schema .schema-diagram { flex: 1; min-height: 0; width: 100%; display: block; overflow: visible; user-select: none; -webkit-user-select: none; }
+dialog.schema .schema-diagram [role="button"] { cursor: pointer; outline: 0; }
+dialog.schema .schema-diagram text { pointer-events: none; }
+dialog.schema .schema-label { fill: var(--ink); font-size: 12.5px; font-weight: 600; }
+dialog.schema .schema-node circle { fill: var(--graph-soft); stroke: var(--graph-line); stroke-width: 1.5; }
+dialog.schema .schema-node text { text-anchor: middle; }
+dialog.schema .schema-node .schema-count { fill: var(--muted); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+dialog.schema .schema-node:hover circle, dialog.schema .schema-node.schema-near circle { stroke: var(--graph); }
+dialog.schema .schema-node[aria-pressed="true"] circle { fill: var(--graph); stroke: var(--graph); }
+dialog.schema .schema-node[aria-pressed="true"] text { fill: var(--paper); }
+dialog.schema .schema-node:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
+
+dialog.schema .schema-arrow { color: var(--faint); }
+/* wide and unseen: what a click on an arrow lands on */
+dialog.schema .schema-arrow .schema-hit { fill: none; stroke: transparent; stroke-width: 16; pointer-events: stroke; }
+dialog.schema .schema-arrow .schema-line { fill: none; stroke: currentColor; stroke-width: 1.3; }
+dialog.schema .schema-arrow.schema-derived .schema-line { stroke-dasharray: 5 4; }
+dialog.schema .schema-arrow .schema-head { fill: currentColor; }
+/* The type is written across its line, on a strip of the dialog's own colour. */
+dialog.schema .schema-arrow .schema-type { fill: var(--muted); font: 500 10.5px ui-monospace, "SF Mono", Menlo, monospace; pointer-events: all;
+                                           paint-order: stroke; stroke: var(--card); stroke-width: 5px; stroke-linejoin: round; }
+/* the arrows of the label that was chosen */
+dialog.schema .schema-arrow.schema-near { color: var(--graph); }
+dialog.schema .schema-arrow.schema-near .schema-line, dialog.schema .schema-arrow.schema-near .schema-head { opacity: .5; }
+dialog.schema .schema-arrow.schema-near .schema-type { fill: var(--graph); }
+dialog.schema .schema-arrow:hover, dialog.schema .schema-arrow[aria-pressed="true"] { color: var(--graph); }
+dialog.schema .schema-arrow:hover .schema-line, dialog.schema .schema-arrow:hover .schema-head { opacity: 1; }
+dialog.schema .schema-arrow:hover .schema-type, dialog.schema .schema-arrow[aria-pressed="true"] .schema-type { fill: var(--graph); }
+dialog.schema .schema-arrow[aria-pressed="true"] .schema-line { stroke-width: 2; }
+dialog.schema .schema-arrow[aria-pressed="true"] .schema-type { font-weight: 700; }
+dialog.schema .schema-arrow:focus-visible { color: var(--accent); }
+dialog.schema .schema-arrow:focus-visible .schema-line { stroke-width: 2.4; opacity: 1; }
+dialog.schema .schema-arrow:focus-visible .schema-head { opacity: 1; }
+dialog.schema .schema-arrow:focus-visible .schema-type { fill: var(--accent); }
+
+dialog.schema .schema-legend { flex: none; display: flex; align-items: center; gap: 7px; margin: 0; padding: 0 8px; color: var(--muted); font-size: 11.5px; }
+dialog.schema .schema-legend svg { flex: none; }
+dialog.schema .schema-legend path { fill: none; stroke: var(--faint); stroke-width: 1.3; stroke-dasharray: 5 4; }
+
+/* what the store says about the label or arrow that was chosen: an answer from the graph, in its colour */
+dialog.schema .schema-detail { flex: none; align-self: flex-start; width: 292px; max-height: calc(100% - 24px); margin: 12px 12px 12px 4px;
+                               padding: 12px 14px 14px; overflow-y: auto; border: 1px solid var(--graph-line); border-radius: 10px;
+                               background: var(--graph-soft); }
+dialog.schema .schema-detail h3 { display: flex; align-items: center; gap: 7px; margin: 0; padding: 0; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+dialog.schema .schema-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--graph); }
+dialog.schema .schema-detail p { margin: 0; padding: 0; }
+dialog.schema .schema-detail code { font: 11px/1.45 ui-monospace, "SF Mono", Menlo, monospace; }
+dialog.schema .schema-detail .schema-pattern { margin-top: 3px; color: var(--graph); }
+dialog.schema .schema-detail .schema-count { margin-top: 2px; color: var(--muted); font-variant-numeric: tabular-nums; }
+dialog.schema .schema-detail .schema-count b { color: var(--ink); font-weight: 600; }
+dialog.schema .schema-detail .schema-chip { width: max-content; margin-top: 6px; padding: 0 7px; border: 1px dashed var(--graph); border-radius: 20px;
+                                            color: var(--graph); font-size: 10.5px; font-weight: 500; line-height: 16px; }
+dialog.schema .schema-detail h4 { margin: 13px 0 3px; padding: 0; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+dialog.schema .schema-detail h4 span { font-weight: 400; letter-spacing: 0; }
+dialog.schema .schema-detail ul { margin: 0; padding: 0; list-style: none; }
+dialog.schema .schema-detail li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 2px 0; border-top: 1px solid var(--hair); }
+dialog.schema .schema-detail li:first-child { border-top: 0; }
+dialog.schema .schema-detail .schema-name { flex: none; font-weight: 500; }
+dialog.schema .schema-detail .schema-kind { flex: 1; min-width: 0; text-align: right; color: var(--muted); overflow-wrap: anywhere; }
+dialog.schema .schema-detail .schema-kind i { margin-left: 6px; font-style: normal; font-size: 10.5px; color: var(--graph); }
+dialog.schema .schema-detail .schema-on { flex: none; width: 100%; color: var(--muted); font-size: 11.5px; }
+dialog.schema .schema-detail .schema-none, dialog.schema .schema-detail .schema-hint { color: var(--muted); }
+dialog.schema .schema-detail .schema-also { margin-top: 13px; color: var(--muted); font-size: 11.5px; }
+
+/* a narrow window: the diagram as wide as the dialog, the rest below it, and the two scroll together */
+@media (max-width: 860px) {
+  dialog.schema .schema-body { display: block; overflow-y: auto; }
+  dialog.schema .schema-pane { display: block; }
+  dialog.schema .schema-diagram { height: auto; }
+  dialog.schema .schema-detail { width: auto; max-height: none; margin: 10px 12px 12px; }
+}

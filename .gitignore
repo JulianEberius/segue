@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# The curator's records the store is built from stay local (README, "The data and its terms").
+data/raw/
+# Relate keeps lock markers next to a store while it is open.
+*.relate.lock
+*.relate.writer
+# data/wren.rl is the published store and is committed. Segue writes likes and added shows to a
+# working copy of it.
+data/*.local.rl
+# The vectors segue.load made, and the embedding model if it had to be fetched. The model itself is
+# committed, in data/model.
+data/cache/
+# Keys for outside services stay local.
+*.key
