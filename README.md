@@ -48,7 +48,8 @@ The page opens at `http://127.0.0.1:8765` with a route on it. Press play. The st
 with the repository, so there is nothing to build, load or fetch. The network is needed for the
 packages on the first start, and for the audio and the pictures, which stay with the stations.
 
-**To look before cloning:** [segue.wherethingsare.at](https://segue.wherethingsare.at) is the same
+**To look before cloning:** a [two-minute video](https://youtu.be/AWH0abZ98iA) shows it, and
+[segue.wherethingsare.at](https://segue.wherethingsare.at) is the same
 app with the same store, opened read-only for everyone. Routes, the Cypher, the schema, the search
 and the player work there. Likes, adding a show and the agents' tools need a copy of your own,
 because they write into the graph or show on the page.
