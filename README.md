@@ -67,6 +67,8 @@ The page opens at `http://127.0.0.1:8765` with a route on it. Press play. The st
 (28 MB), and the small embedding model that turns a text into a vector, `data/model` (64 MB), come
 with the repository, so there is nothing to build, load or fetch. The network is needed for the
 packages on the first start, and for the audio and the pictures, which stay with the stations.
+Segue needs no key, no account and no paid service to run: the search by meaning uses the model in
+the repository, on your machine.
 
 **To look before cloning:** a [two-minute video](https://youtu.be/AWH0abZ98iA) shows it, and
 [segue.wherethingsare.at](https://segue.wherethingsare.at) is the same
@@ -389,7 +391,9 @@ file per show and one for the artists. Those records are the working state of Wr
 not in the repository; the store is what Segue needs, and it is complete. `segue/refresh.py` asks
 KEXP and FM4 for every finished show they still have and writes the missing ones in the curator's
 shape, with their artists looked up at MusicBrainz and a summary, moods, styles and energy from the
-curator's model (through OpenRouter, with a key of your own, about $0.0007 a show).
+curator's model. That one step uses a paid service: OpenRouter, model `anthropic/claude-haiku-5.5`,
+about $0.0007 a show, with a key of your own in `OPENROUTER_API_KEY` or in a file `openrouter.key`.
+Without a key the new shows come without those four. Nothing else in Segue uses a paid service.
 
 ## Licence
 
