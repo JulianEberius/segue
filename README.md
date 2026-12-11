@@ -35,7 +35,7 @@ stretch you hear is in the order a DJ played it on air.
 ## Run it
 
 You need [`uv`](https://docs.astral.sh/uv/) and a network connection. `uv` fetches Python 3.13 and
-the packages by itself. The clone fetches about 100 MB, most of it the store and the model.
+the packages by itself. The clone fetches about 80 MB, most of it the store and the model.
 
 ```bash
 git clone https://github.com/JulianEberius/segue.git

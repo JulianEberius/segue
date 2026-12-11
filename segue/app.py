@@ -403,15 +403,18 @@ async def api_route(request: Request) -> JSONResponse:
     return JSONResponse(await store.call(routes.route, q.get("from", ""), q.get("to", ""), playable, None, via))
 
 
-_suggestions: list | None = None
+_suggestions: tuple[str, list] | None = None  # the day they were chosen on, and the journeys
 
 
 @mcp.custom_route("/api/suggest", methods=["GET"])
 async def api_suggest(request: Request) -> JSONResponse:
     global _suggestions
-    if _suggestions is None:  # the same for as long as the app runs
-        _suggestions = await store.call(suggest.suggestions)
-    return JSONResponse({"journeys": _suggestions})
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    # Chosen once a day and not once a start: a show that has left its station's archive takes its
+    # journey with it, and a Segue that runs for weeks would go on offering it.
+    if _suggestions is None or _suggestions[0] != today:
+        _suggestions = (today, await store.call(suggest.suggestions))
+    return JSONResponse({"journeys": _suggestions[1]})
 
 
 @mcp.custom_route("/api/surprise", methods=["GET"])
