@@ -433,11 +433,15 @@ button.tool:hover { color: var(--ink); }
 .tp button { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; }
 .tp button:hover { background: var(--sel); }
 .tp .ico { width: 17px; height: 17px; fill: currentColor; stroke: none; }
-.tp .big { width: 34px; height: 34px; background: var(--ink); color: var(--paper); }
+.tp .big { position: relative; width: 34px; height: 34px; background: var(--ink); color: var(--paper); }
 .tp .big:hover { background: var(--ink); opacity: .85; }
 .tp button:disabled { opacity: .35; cursor: default; }
-.tp .big.busy { animation: busy 1s ease-in-out infinite alternate; }
-@keyframes busy { to { opacity: .45; } }
+/* Waiting for a station: a ring turns around the button from the press until there is sound. The
+   button keeps its pause sign, because a press now takes the start back. */
+.tp .big.busy::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none;
+                       border: 2.5px solid color-mix(in srgb, var(--ink) 16%, transparent); border-top-color: var(--ink);
+                       animation: waiting .8s linear infinite; }
+@keyframes waiting { to { transform: rotate(360deg); } }
 .scrub { flex: 1; display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 11.5px;
          font-variant-numeric: tabular-nums; min-width: 0; }
 .strip { flex: 1; height: 18px; position: relative; display: flex; gap: 3px; align-items: center; cursor: pointer; min-width: 60px; }
@@ -456,7 +460,11 @@ button.tool:hover { color: var(--ink); }
 .tr.now { background: var(--sel); }
 .tr.now b::before { content: "▸ "; color: var(--accent); }
 .tr.past { opacity: .55; }
-@media (prefers-reduced-motion: reduce) { .tp .big.busy { animation: none; opacity: .6; } }
+/* Where the system asks for less motion nothing turns: the whole ring comes and goes instead. */
+@media (prefers-reduced-motion: reduce) {
+  .tp .big.busy::after { border-color: var(--ink); animation: waiting-still .7s ease-in-out infinite alternate; }
+}
+@keyframes waiting-still { to { opacity: .15; } }
 
 /* Liner notes, in a shelf at the right: closed, the covers of the route's tracks stand in it, show by
    show; its tab or a cover pulls the notes out, and the map gives them the room. */

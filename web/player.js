@@ -94,7 +94,21 @@ export function createPlayer(decks, { resolve, onChange }) {
     }
     Object.assign(state, { status: "idle", step: "", again: false, k: 0, i: 0, position: 0, total: offset, message: "" });
     emit();
-    if (segments.length) stream(segments[0].show).catch(() => {});   // so that pressing play does not wait for it
+    if (segments.length) open(segments[0]);
+  }
+
+  // Opens the first excerpt's file at its first second as soon as the route is there, so that a
+  // press of play finds the sound waiting: the address is looked up, the station is asked for the
+  // file and for the place in it, all before the press. A press that comes first takes over.
+  function open(first) {
+    const mine = turn, deck = decks[active];
+    stream(first.show).then((found) => {
+      if (mine !== turn || deck.dataset.show === first.show) return;
+      deck.src = found.url;
+      deck.dataset.show = first.show;
+      deck.dataset.lead = found.lead;
+      deck.currentTime = first.start + found.lead;
+    }).catch(() => {});
   }
 
   function locate(position) {
