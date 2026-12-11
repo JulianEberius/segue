@@ -20,11 +20,13 @@ shows played the same artist, the route steps down from one band to the next: th
 on both lines, and a small plate between them says who both played. The page says the same in four
 yellow notes the first time it opens.
 
+## Use case
+
 **Who it is for.** People who find music through DJs, not through "listeners also played". A
 recommender gives a list with no order and no author. A DJ's show has both, but station archives are
 split by station and gone after two weeks, so nobody can walk from one show into another.
 
-**Why a graph.** The order is the data. A show is a chain of plays joined by `NEXT`, an excerpt is a
+**Which relationships matter.** The order is the data. A show is a chain of plays joined by `NEXT`, an excerpt is a
 walk of 3 to 8 plays along it, and a route is a shortest path over those walks. "What did DJs play
 straight after this artist", "which shows cross here", "how far is everyone from here" and "where do my
 likes lead" are all patterns over the same few labels. None of them is a table lookup.
@@ -32,7 +34,25 @@ likes lead" are all patterns over the same few labels. None of them is a table l
 **The principle.** The machine finds, people sequence. Segue never orders tracks itself: every
 stretch you hear is in the order a DJ played it on air.
 
-## Run it
+## How it uses Relate
+
+- **Mode:** single file. `data/wren.rl`, 28 MB, opened embedded in the app's own process. There is
+  no server to start.
+- **Why this mode:** Segue runs on a listener's own machine, so the database has to come with a
+  clone: one file to commit, to copy and to hand over. The published file is never written to. On
+  its first start Segue copies it and writes likes and newly aired shows into the copy, so starting
+  afresh is deleting one file. The same file, built on a Mac, opens unchanged on Linux for the
+  public copy, and `relate serve` opens it to Neo4j's drivers. In memory was out, because likes and
+  added shows have to survive a restart. The directory form is used only while the store is built;
+  `relate clone` then compacts it into the file.
+- **What the graph models:** radio shows as lines of plays in the order they went out:
+  `(:Show)-[:HAS]->(:Play)-[:NEXT]->(:Play)`, each play `OF` a track and `BY` an artist, each show
+  hosted by its DJs on a station. Two shows cross where both played the same artist. A route between
+  two artists is one shortest path over derived `PLAYED_BEFORE` edges, one edge per excerpt of a
+  show. Likes, and shows added while Segue runs, are written into the same graph. The labels are in
+  [The graph](#the-graph), the statements with their times in [Relate in detail](#relate-in-detail).
+
+## Setup and run
 
 You need [`uv`](https://docs.astral.sh/uv/) and a network connection. `uv` fetches Python 3.13 and
 the packages by itself. The clone fetches about 80 MB, most of it the store and the model.
@@ -53,6 +73,23 @@ packages on the first start, and for the audio and the pictures, which stay with
 app with the same store, opened read-only for everyone. Routes, the Cypher, the schema, the search
 and the player work there. Likes, adding a show and the agents' tools need a copy of your own,
 because they write into the graph or show on the page.
+
+## Where the data lives
+
+- [`data/wren.rl`](data/wren.rl) is the persistent store: one Relate file with 107,442 nodes and
+  593,106 relationships. It is committed, and nothing writes to it while Segue runs.
+- `data/wren.local.rl` is the working copy Segue makes of it on the first start, for likes and
+  added shows. It is not in the repository; delete it to start afresh.
+
+To look into the store without the page:
+
+```bash
+uv run python -m segue.query "MATCH (s:Show) RETURN s.station AS station, count(*) AS shows ORDER BY shows DESC"
+```
+
+```bash
+uv run relate serve -d data/wren.rl --read-only --bolt 7687 --http 7474 --auth none
+```
 
 ## Six things to try
 
@@ -91,10 +128,10 @@ because they write into the graph or show on the page.
 
 ![A show KEXP aired after the store was built, as it came into the graph: the station's rows, what is new, and what it is joined to](docs/img/onair.png)
 
-## How it uses Relate
+## Relate in detail
 
-Relate runs embedded, in the app's own process, on one file. There is no server to start. All of the
-following is in the page with its statement and its time; the numbers are from an Apple M1 Pro.
+All of the following is in the page with its statement and its time; the numbers are from an Apple
+M1 Pro.
 
 **A route is one shortest path.** The loader stores every excerpt a show offers as one edge between
 two artists (`PLAYED_BEFORE`, 225,178 of them, derived with a single `MATCH … CREATE` over a
